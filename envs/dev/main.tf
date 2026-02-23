@@ -1,5 +1,5 @@
 module "networking" {
-  source = "../../../tf-mod-networking/versions/v1"
+  source = "../../../tf-mod-networking/versions/v2"
 
   environment   = "dev"
   address_space = "10.30.0.0/16"
@@ -7,13 +7,13 @@ module "networking" {
 }
 
 locals {
-  primary_subnet_id = module.networking.subnet_ids[0]
-  subnet_ids_csv    = join(",", module.networking.subnet_ids)
+  primary_subnet_id = module.networking.private_subnet_ids[0]
+  subnet_ids_csv    = join(",", module.networking.private_subnet_ids)
 }
 
 output "ui_subnet_ids" {
   description = "Subnet IDs for the Billing UI frontend"
-  value       = module.networking.subnet_ids
+  value       = module.networking.private_subnet_ids
 }
 
 output "primary_subnet_id" {
