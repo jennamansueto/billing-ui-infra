@@ -1,0 +1,9 @@
+{
+  "modules": {
+    "networking": {
+      "source": "../../../tf-mod-networking",
+      "ref": "v1.0.0",
+      "path": "versions/v1"
+    }
+  }
+}

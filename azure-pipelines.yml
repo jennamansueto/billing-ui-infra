@@ -1,0 +1,56 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: "ubuntu-latest"
+
+variables:
+  TF_VERSION: "1.7.0"
+
+stages:
+  - stage: Validate
+    displayName: "Validate Terraform"
+    jobs:
+      - job: validate
+        displayName: "Lint & Validate"
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "3.10"
+
+          - script: |
+              curl -fsSL https://releases.hashicorp.com/terraform/$(TF_VERSION)/terraform_$(TF_VERSION)_linux_amd64.zip -o tf.zip
+              unzip -o tf.zip -d /usr/local/bin
+              terraform version
+            displayName: "Install Terraform"
+
+          - script: make validate
+            displayName: "make validate"
+
+  - stage: Plan_Dev
+    displayName: "Plan – dev"
+    dependsOn: Validate
+    jobs:
+      - job: plan_dev
+        displayName: "terraform plan (dev)"
+        steps:
+          - script: |
+              cd envs/dev
+              terraform init -backend=false
+              terraform plan
+            displayName: "Plan dev"
+
+  - stage: Plan_Prod
+    displayName: "Plan – prod"
+    dependsOn: Validate
+    jobs:
+      - job: plan_prod
+        displayName: "terraform plan (prod)"
+        steps:
+          - script: |
+              cd envs/prod
+              terraform init -backend=false
+              terraform plan
+            displayName: "Plan prod"
